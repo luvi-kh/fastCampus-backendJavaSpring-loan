@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: loan-mysql
+spec:
+  ports:
+    - port: 3306
+  selector:
+    app: loan-mysql
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loan-mysql
+spec:
+  selector:
+    matchLabels:
+      app: loan-mysql
+  template:
+    metadata:
+      labels:
+        app: loan-mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:latest
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: loan-secret
+                  key: MYSQL_ROOT_PASSWORD
+            - name: MYSQL_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: loan-config
+                  key: MYSQL_DATABASE
+            - name: TZ
+              valueFrom:
+                configMapKeyRef:
+                  name: loan-config
+                  key: TZ
+          ports:
+            - containerPort: 3306

@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: fastcampus-loan-svc
+spec:
+  type: NodePort
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30080
+  selector:
+    app: fastcampus-loan
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fastcampus-loan
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fastcampus-loan
+  template:
+    metadata:
+      labels:
+        app: fastcampus-loan
+    spec:
+      containers:
+        - name: fastcampus-loan
+          image: fastcampus-loan-app
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: loan-config
+          env:
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: loan-secret
+                  key: MYSQL_ROOT_PASSWORD
